@@ -1,7 +1,7 @@
 # PFSense
 
 ## Log format
-the log format of pfsense is defined in the page:
+The log format of pfsense is defined in the page:
 [pfsense filter log raw format ](https://docs.netgate.com/pfsense/en/latest/monitoring/logs/raw-filter-format.html)
 
 In resume this is a standard syslog line, with a payload in a csv format with a non fix fields, this design decision suppose probably the worst case to process the log with a regular expression or filter using standard test commands as grep or awk.
@@ -23,6 +23,23 @@ Dec  5 10:28:44 pfsense filterlog: 5,,,1000103483,vtnet1,match,block,in,4,0x0,,2
 Dec  5 10:28:44 pfsense filterlog: 5,,,1000103483,vtnet1,match,block,in,4,0x0,,2,57063,0,DF,17,udp,129,192.168.3.10,239.255.255.250,41845,1900,109
 ~~~
 
+## Log storage
+The pfsense use a circular log file limited in size, by default the log size of pfsense is limited to 511488bytes ( ~500K) or 3000 lines, this is a very low size and if you do not change this size, you will lose all of your logs.
+
+Note that a normal system connected to internet produce near of 200.000 event by day, and if you not change this very low log size you are losing the half of the powerful of a firewall, the visibility.
+
+To Change it, you need to activate the login configuration hidden menu in: 
+
+[system].[General Settup].[webConfigurator].[Associated Panels Show/Hide]
+
+and mark: [Manage Log]
+
+now, you ca go to: [Status].[System Logs].[Firewall].[Normal view]
+
+Go to the end of the page and open the [Manage Firewall Log] sub menu and change this value to a more useful size, as 1000000000  ( 1Gb)
+
+The rotation and compression of the logs are not supported by the web interface.
+
 
 ## raw logs access
 The pfsense firewal are located in the standard /var/log directory
@@ -42,7 +59,7 @@ Dec  1 06:37:54 pfSense filterlog: 5,,,1000000103,vtnet1,match,block,in,4,0x0,,2
 ~~~
 Note the non terminated last line and non printable characters at the end of the logs.
 
-The scp comand is nor working in the default configuration of pfsense (v2.4.5) and can not be used:
+The scp command is nor working in the default configuration of pfsense (v2.4.5) and can not be used:
 
 ~~~
 dani@morgana:~/logtest/pfsense$ scp admin@pfsense:/var/log/filter.log .
@@ -62,7 +79,7 @@ Fetching /var/log/filter.log to ./filter.log
 /var/log/filter.log
 ~~~
 
-the use of a non interactive remote access to the logs are limited by the login menu rc.initial and requiere a specif initial command to acces to a shell ( wait: 'Enter an option:' , send: 8)
+the use of a non interactive remote access to the logs are limited by the login menu rc.initial and require a specif initial command to access to a shell ( wait: 'Enter an option:' , send: 8)
 
 ~~~
 dani@morgana:~$ ssh admin@pfsense
@@ -92,6 +109,9 @@ Enter an option: 8
 the better alternative is to create a new user to access in a real time to the host and avoid any risk of damage.
 but the creation of a new user is not always available.
 
+## floger pfsense support
+floger support pfsense log format partially, including the as a **spt** the icmp type and the icmp sequence as a **dpt**, this is caused by the csv dynamic format used, to avoid a more complex log parser.
+In any case, this is a more powerful functionality, that the original and basic web log viewer.
 
 
  
